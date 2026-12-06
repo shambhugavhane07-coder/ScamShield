@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFlow - Smart College Assistant</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f3fa;
+  color: #28213b;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+}
+
+header {
+  background: #fff;
+  padding: 24px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 15px #ddd;
+}
+
+header h1 {
+  color: #7028ad;
+  font-size: 30px;
+}
+
+header p {
+  color: #777;
+  margin-top: 6px;
+}
+
+.tag {
+  background: #eee3ff;
+  color: #7028ad;
+  padding: 10px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+h2 {
+  margin-bottom: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.card, .panel {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #e7e1ef;
+  margin-bottom: 20px;
+}
+
+.card h3 {
+  color: #777;
+  font-size: 14px;
+}
+
+.card strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 12px;
+  color: #7028ad;
+}
+
+textarea {
+  width: 100%;
+  height: 130px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 15px;
+  margin: 15px 0;
+  resize: vertical;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  margin: 8px 0;
+}
+
+button {
+  background: #7028ad;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+  margin: 5px 3px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #541b87;
+}
+
+.secondary {
+  background: #eee3ff;
+  color: #7028ad;
+}
+
+.secondary:hover {
+  background: #dfccfa;
+}
+
+.task {
+  border: 1px solid #eee;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.task.done .task-name {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.task-name {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.task small {
+  display: block;
+  color: #777;
+  margin-top: 7px;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: #eee3ff;
+  color: #7028ad;
+  margin-top: 7px;
+}
+
+.empty {
+  color: #888;
+  padding: 20px 0;
+}
+
+.progress {
+  background: #eee;
+  height: 10px;
+  border-radius: 20px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: #7028ad;
+  height: 100%;
+  width: 0%;
+  transition: .3s;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #888;
+}
+
+@media(max-width:600px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .task {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div>
+    <h1>🎓 CampusFlow</h1>
+    <p>Your Smart College Assistant</p>
+  </div>
+  <span class="tag">SMART PRODUCTIVITY</span>
+</header>
+
+<h2>Welcome to CampusFlow 👋</h2>
+<p style="color:#777;margin-bottom:20px">
+  Manage your college assignments, notices and deadlines in one place.
+</p>
+
+<div class="stats">
+
+  <div class="card">
+    <h3>📚 Total Tasks</h3>
+    <strong id="total">0</strong>
+  </div>
+
+  <div class="card">
+    <h3>⏳ Pending Tasks</h3>
+    <strong id="pending">0</strong>
+  </div>
+
+  <div class="card">
+    <h3>✅ Completed Tasks</h3>
+    <strong id="completed">0</strong>
+  </div>
+
+</div>
+
+<div class="panel">
+  <h2>🤖 Smart Notice Reader</h2>
+
+  <p>Paste your college announcement below.</p>
+
+  <textarea id="notice"
+    placeholder="Example: All students must submit their Physics journal by 15 December 2026.">
+  </textarea>
+
+  <button onclick="processNotice()">
+    ✨ Generate Tasks
+  </button>
+
+  <button class="secondary" onclick="sampleNotice()">
+    Try Sample Notice
+  </button>
+
+  <p id="message" style="margin-top:12px;color:#7028ad"></p>
+</div>
+
+<div class="panel">
+  <h2>➕ Add New Task</h2>
+
+  <input id="taskInput"
+    placeholder="Enter assignment name">
+
+  <input id="dateInput" type="date">
+
+  <select id="priority">
+    <option value="High">High Priority</option>
+    <option value="Medium" selected>Medium Priority</option>
+    <option value="Low">Low Priority</option>
+  </select>
+
+  <button onclick="addManualTask()">Add Task</button>
+</div>
+
+<div class="panel">
+  <h2>📊 Your Progress</h2>
+
+  <p id="progressText">0% Completed</p>
+
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>📅 My Tasks</h2>
+
+  <div id="taskList"></div>
+</div>
+
+<footer>
+  <h3 style="color:#7028ad">CampusFlow</h3>
+  <p>Smart College Notice & Task Automation System</p>
+  <p>GenXCode Tech Fest 2026 | Student Innovation Project</p>
+</footer>
+
+</div>
+
+<script>
+
+// Load saved tasks
+let tasks = JSON.parse(
+  localStorage.getItem("campusTasks") || "[]"
+);
+
+// Save tasks
+function saveTasks() {
+  localStorage.setItem(
+    "campusTasks",
+    JSON.stringify(tasks)
+  );
+}
+
+// Update dashboard
+function updateDashboard() {
+
+  let total = tasks.length;
+  let completed = tasks.filter(t => t.done).length;
+  let pending = total - completed;
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("pending").textContent = pending;
+  document.getElementById("completed").textContent = completed;
+
+  let percentage = total === 0
+    ? 0
+    : Math.round((completed / total) * 100);
+
+  document.getElementById("progressText").textContent =
+    percentage + "% Completed";
+
+  document.getElementById("progressBar").style.width =
+    percentage + "%";
+
+  renderTasks();
+}
+
+// Display tasks
+function renderTasks() {
+
+  let list = document.getElementById("taskList");
+
+  list.innerHTML = "";
+
+  if (tasks.length === 0) {
+    list.innerHTML =
+      '<p class="empty">No tasks yet. Add your first task!</p>';
+    return;
+  }
+
+  tasks.forEach((task, index) => {
+
+    let div = document.createElement("div");
+
+    div.className = "task" +
+      (task.done ? " done" : "");
+
+    let info = document.createElement("div");
+
+    let name = document.createElement("div");
+    name.className = "task-name";
+    name.textContent = task.name;
+
+    let date = document.createElement("small");
+
+    date.textContent = task.date
+      ? "Deadline: " + task.date
+      : "No deadline";
+
+    let priority = document.createElement("span");
+    priority.className = "badge";
+    priority.textContent =
+      task.priority + " Priority";
+
+    info.append(name, date, priority);
+
+    let actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    let complete = document.createElement("button");
+    complete.className = "secondary";
+
+    complete.textContent =
+      task.done ? "Undo" : "Complete";
+
+    complete.onclick = function() {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      updateDashboard();
+    };
+
+    let remove = document.createElement("button");
+    remove.textContent = "Delete";
+
+    remove.onclick = function() {
+      tasks.splice(index, 1);
+      saveTasks();
+      updateDashboard();
+    };
+
+    actions.append(complete, remove);
+
+    div.append(info, actions);
+    list.appendChild(div);
+
+  });
+}
+
+// Extract date from notice
+function extractDate(text) {
+
+  const months = {
+    january:1, february:2, march:3,
+    april:4, may:5, june:6,
+    july:7, august:8, september:9,
+    october:10, november:11, december:12
+  };
+
+  let match = text.match(
+    /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/i
+  );
+
+  let day, month, year;
+
+  if (match) {
+    day = Number(match[1]);
+    month = months[match[2].toLowerCase()];
+    year = Number(match[3]);
+  } else {
+
+    match = text.match(
+      /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/
+    );
+
+    if (match) {
+      day = Number(match[1]);
+      month = Number(match[2]);
+      year = Number(match[3]);
+    } else {
+
+      match = text.match(
+        /\b(\d{4})-(\d{2})-(\d{2})\b/
+      );
+
+      if (!match) return "";
+
+      year = Number(match[1]);
+      month = Number(match[2]);
+      day = Number(match[3]);
+    }
+  }
+
+  let date = new Date(year, month - 1, day);
+
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) return "";
+
+  return year + "-" +
+    String(month).padStart(2, "0") + "-" +
+    String(day).padStart(2, "0");
+}
+
+// Process college notice
+function processNotice() {
+
+  let text = document.getElementById("notice").value.trim();
+
+  let message = document.getElementById("message");
+
+  if (!text) {
+    message.textContent = "Please enter a college notice!";
+    return;
+  }
+
+  let date = extractDate(text);
+
+  let match = text.match(
+    /(?:submit|complete|finish|upload|attend)\s+(?:the\s+)?(.+?)(?:\s+by\s+|\s+before\s+|\s+on\s+|[.!?]|$)/i
+  );
+
+  let title = match
+    ? match[1].trim()
+    : "Review college notice and confirm required task";
+
+  title = title.replace(/\s+/g, " ").slice(0, 90);
+
+  tasks.push({
+    name: title,
+    date: date,
+    priority: "High",
+    done: false
+  });
+
+  saveTasks();
+  updateDashboard();
+
+  message.textContent = date
+    ? "Success! Task created. Please verify its deadline."
+    : "Task created! Please add its deadline manually.";
+
+  document.getElementById("notice").value = "";
+}
+
+// Add task manually
+function addManualTask() {
+
+  let name = document.getElementById("taskInput").value.trim();
+
+  let date = document.getElementById("dateInput").value;
+
+  let priority = document.getElementById("priority").value;
+
+  if (!name) {
+    alert("Please enter a task name!");
+    return;
+  }
+
+  tasks.push({
+    name: name,
+    date: date,
+    priority: priority,
+    done: false
+  });
+
+  saveTasks();
+  updateDashboard();
+
+  document.getElementById("taskInput").value = "";
+  document.getElementById("dateInput").value = "";
+}
+
+// Sample notice
+function sampleNotice() {
+
+  document.getElementById("notice").value =
+    "All students must submit their Physics journal by 15 December 2026.";
+
+}
+
+// Start application
+updateDashboard();
+
+</script>
+
+</body>
+</html>
+

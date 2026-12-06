@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS // Threat Intel &amp; Log Analyzer</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #111827;
+      --panel-2: #182234;
+      --border: #263248;
+      --text: #e5ecf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --low: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .brand { font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      font-family: ui-monospace, monospace; border: 1px solid currentColor;
+    }
+    .lvl-LOW { color: var(--low); background: rgba(34, 197, 94, 0.12); }
+    .lvl-MODERATE { color: var(--med); background: rgba(234, 179, 8, 0.12); }
+    .lvl-HIGH { color: var(--high); background: rgba(249, 115, 22, 0.12); }
+    .lvl-CRITICAL { color: var(--crit); background: rgba(239, 68, 68, 0.14); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #06101a; border-color: var(--accent); }
+    button.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+    textarea, input[type="text"] {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 0.85rem;
+    }
+    textarea { min-height: 150px; margin-bottom: 10px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+    .track { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    tr.clickable:hover { background: var(--panel-2); cursor: pointer; }
+    .sev-CRITICAL { color: var(--crit); font-weight: 700; }
+    .sev-HIGH { color: var(--high); font-weight: 700; }
+    .sev-MEDIUM { color: var(--med); font-weight: 700; }
+    .sev-LOW { color: var(--low); font-weight: 700; }
+    .hidden { display: none; }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); padding: 10px;
+      border-radius: 8px; overflow-x: auto; font-size: 0.8rem; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand">AEGIS // THREAT INTEL &amp; LOG ANALYZER</div>
+        <div style="color: var(--muted); font-size: 0.85rem;">Client-side log parser, MITRE ATT&amp;CK mapper &amp; IOC checker</div>
+      </div>
+      <span id="threatBadge" class="badge lvl-LOW">THREAT LEVEL: LOW</span>
+    </header>
+
+    <section class="kpis">
+      <div class="card"><div class="kpi-label">Events Analyzed</div><div id="kpiEvents" class="kpi-val">0</div></div>
+      <div class="card"><div class="kpi-label">Critical / High</div><div id="kpiCritHigh" class="kpi-val">0</div></div>
+      <div class="card"><div class="kpi-label">Hostile IPs</div><div id="kpiIps" class="kpi-val">0</div></div>
+      <div class="card"><div class="kpi-label">Blocked IPs</div><div id="kpiBlocked" class="kpi-val">0</div></div>
+    </section>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabLogsBtn" class="active" onclick="switchTab('logs')">Log Analyzer</button>
+        <button id="tabIocBtn" onclick="switchTab('ioc')">IOC Lookup</button>
+      </div>
+
+      <div id="panelLogs">
+        <textarea id="logInput" placeholder="Paste logs here or load sample logs..."></textarea>
+        <div class="toolbar">
+          <button class="primary" onclick="analyzeLogs()">Analyze Logs</button>
+          <button onclick="loadSampleLogs()">Load Sample Logs</button>
+          <label style="font-size:0.85rem; color:var(--muted);">
+            Upload .log/.txt: <input type="file" id="logFile" accept=".log,.txt" onchange="handleFileUpload(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div id="panelIoc" class="hidden">
+        <div class="toolbar">
+          <input type="text" id="iocInput" placeholder="Enter IPv4 (e.g. 185.220.101.4), domain, or SHA-256 hash" />
+          <button class="primary" onclick="checkIoc()">Inspect IOC</button>
+        </div>
+        <div id="iocResult" style="font-size: 0.88rem; color: var(--muted);">Enter an indicator to run reputation and rule checks.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 12px; font-size: 0.95rem;">MITRE ATT&amp;CK Technique Matches</h3>
+        <div id="mitreBars"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 12px; font-size: 0.95rem;">Severity Distribution &amp; Export</h3>
+        <div id="sevSummary" style="margin-bottom: 14px; font-size: 0.85rem; color: var(--muted);">No findings yet.</div>
+        <div class="toolbar">
+          <button onclick="exportReport('json')">Export JSON</button>
+          <button onclick="exportReport('md')">Export Markdown</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <div class="toolbar" style="justify-content: space-between;">
+        <h3 style="font-size: 0.95rem;">Detected Incidents</h3>
+        <input type="text" id="filterText" style="max-width: 260px;" placeholder="Filter by IP, rule, or MITRE ID..." oninput="renderIncidents()" />
+      </div>
+      <table>
+        <thead>
+          <tr><th>Severity</th><th>Source IP</th><th>Rule</th><th>MITRE</th><th>Action</th></tr>
+        </thead>
+        <tbody id="incidentsBody"></tbody>
+      </table>
+      <div id="inspector" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);"></div>
+    </div>
+  </div>
+
+  <script>
+    const RULES = [
+      { id: 'RCE', name: 'Command / Code Injection', sev: 'CRITICAL', mitre: 'T1059', re: /(cmd\.exe|\/bin\/sh|bash\s+-c|union\s+select\s+@@|;\s*cat\s+\/etc\/passwd)/i },
+      { id: 'SQLI', name: 'SQL Injection Probe', sev: 'HIGH', mitre: 'T1190', re: /(\bOR\b\s+1=1|UNION\s+SELECT|SLEEP\(\d+\)|sqlmap)/i },
+      { id: 'TRAV', name: 'Path Traversal Attempt', sev: 'HIGH', mitre: 'T1083', re: /(\.\.\/|\.\.\\|%2e%2e%2f)/i },
+      { id: 'XSS', name: 'Cross-Site Scripting Payload', sev: 'MEDIUM', mitre: 'T1190', re: /(<script|onerror=|onload=|javascript:)/i },
+      { id: 'BRUTE', name: 'Auth / SSH Brute Force', sev: 'HIGH', mitre: 'T1110', re: /(Failed password|authentication failure|invalid user|401\s+Unauthorized)/i },
+      { id: 'SCAN', name: 'Recon / Scanner Activity', sev: 'LOW', mitre: 'T1595', re: /(nmap|nikto|masscan|gobuster|dirbuster)/i }
+    ];
+
+    const KNOWN_BAD_IPS = new Set(['185.220.101.4', '45.155.205.233', '91.134.202.16']);
+    let state = { events: 0, findings: [], blockedIps: new Set(), selectedId: null };
+
+    function switchTab(tab) {
+      document.getElementById('panelLogs').classList.toggle('hidden', tab !== 'logs');
+      document.getElementById('panelIoc').classList.toggle('hidden', tab !== 'ioc');
+      document.getElementById('tabLogsBtn').classList.toggle('active', tab === 'logs');
+      document.getElementById('tabIocBtn').classList.toggle('active', tab === 'ioc');
+    }
+
+    function loadSampleLogs() {
+      document.getElementById('logInput').value = [
+        '2026-12-06T09:11:02Z sshd[1024]: Failed password for invalid user admin from 185.220.101.4 port 51234 ssh2',
+        '2026-12-06T09:11:05Z sshd[1025]: Failed password for root from 185.220.101.4 port 51240 ssh2',
+        '2026-12-06T09:12:19Z nginx: 45.155.205.233 - - "GET /search?q=1%20UNION%20SELECT%201,2,3 HTTP/1.1" 200',
+        '2026-12-06T09:13:44Z nginx: 91.134.202.16 - - "GET /../../etc/passwd HTTP/1.1" 403',
+        '2026-12-06T09:14:10Z apache2: 198.51.100.23 - - "GET /?cmd=/bin/sh%20-c%20id HTTP/1.1" 500',
+        '2026-12-06T09:15:01Z nginx: 203.0.113.77 - - "GET /index.html HTTP/1.1" 200'
+      ].join('\n');
+      analyzeLogs();
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('logInput').value = reader.result;
+        analyzeLogs();
+      };
+      reader.readAsText(file);
+    }
+
+    function extractIp(line) {
+      const m = line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+      return m ? m[0] : '0.0.0.0';
+    }
+
+    function analyzeLogs() {
+      const raw = document.getElementById('logInput').value.trim();
+      const lines = raw ? raw.split(/\r?\n/).filter(Boolean) : [];
+      state.events = lines.length;
+      state.findings = [];
+      state.selectedId = null;
+
+      lines.forEach((line, idx) => {
+        const ip = extractIp(line);
+        for (const rule of RULES) {
+          if (rule.re.test(line)) {
+            const sev = KNOWN_BAD_IPS.has(ip) && rule.sev !== 'CRITICAL' ? 'HIGH' : rule.sev;
+            state.findings.push({
+              id: `INC-${idx + 1}`,
+              ip,
+              rule: rule.name,
+              mitre: rule.mitre,
+              sev,
+              line
+            });
+            break;
+          }
+        }
+      });
+
+      renderAll();
+    }
+
+    function checkIoc() {
+      const val = document.getElementById('iocInput').value.trim();
+      const out = document.getElementById('iocResult');
+      if (!val) return;
+      const isIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(val);
+      const isHash = /^[a-fA-F0-9]{32,64}$/.test(val);
+      const knownBad = KNOWN_BAD_IPS.has(val) || state.findings.some(f => f.line.includes(val));
+      const risk = knownBad ? 'HIGH' : (isIp || isHash ? 'LOW' : 'MEDIUM');
+      out.innerHTML = `<strong>Indicator:</strong> <code>${escapeHtml(val)}</code> | <strong>Type:</strong> ${isIp ? 'IPv4' : isHash ? 'Hash' : 'Domain/String'} | <strong>Risk:</strong> <span class="sev-${risk}">${risk}</span>`;
+    }
+
+    function toggleBlock(ip, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.blockedIps.has(ip)) state.blockedIps.delete(ip);
+      else state.blockedIps.add(ip);
+      renderAll();
+    }
+
+    function inspectIncident(id) {
+      state.selectedId = id;
+      const item = state.findings.find(f => f.id === id);
+      const box = document.getElementById('inspector');
+      if (!item) return box.classList.add('hidden');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${item.id}: ${escapeHtml(item.rule)} (${item.mitre})</strong>
+          <button onclick="toggleBlock('${item.ip}')">${state.blockedIps.has(item.ip) ? 'Unblock IP' : 'Block IP'}</button>
+        </div>
+        <div style="margin-top:6px; font-size:0.85rem; color:var(--muted);">Suggested rule: <code>iptables -A INPUT -s ${item.ip} -j DROP</code></div>
+        <pre>${escapeHtml(item.line)}</pre>
+      `;
+    }
+
+    function renderAll() {
+      const critHigh = state.findings.filter(f => f.sev === 'CRITICAL' || f.sev === 'HIGH').length;
+      const uniqueIps = new Set(state.findings.map(f => f.ip).filter(ip => ip !== '0.0.0.0'));
+
+      document.getElementById('kpiEvents').textContent = state.events;
+      document.getElementById('kpiCritHigh').textContent = critHigh;
+      document.getElementById('kpiIps').textContent = uniqueIps.size;
+      document.getElementById('kpiBlocked').textContent = state.blockedIps.size;
+
+      let level = 'LOW';
+      if (state.findings.some(f => f.sev === 'CRITICAL')) level = 'CRITICAL';
+      else if (critHigh >= 2) level = 'HIGH';
+      else if (state.findings.length > 0) level = 'MODERATE';
+
+      const badge = document.getElementById('threatBadge');
+      badge.className = `badge lvl-${level}`;
+      badge.textContent = `THREAT LEVEL: ${level}`;
+
+      const mitreCounts = {};
+      state.findings.forEach(f => { mitreCounts[f.mitre] = (mitreCounts[f.mitre] || 0) + 1; });
+      const maxM = Math.max(1, ...Object.values(mitreCounts));
+      const mitreEl = document.getElementById('mitreBars');
+      mitreEl.innerHTML = Object.keys(mitreCounts).length
+        ? Object.entries(mitreCounts).map(([code, count]) => `
+            <div class="bar-row">
+              <div class="bar-meta"><span>${code}</span><span>${count}</span></div>
+              <div class="track"><div class="fill" style="width:${(count / maxM) * 100}%"></div></div>
+            </div>`).join('')
+        : '<div style="color:var(--muted); font-size:0.85rem;">No ATT&amp;CK techniques matched.</div>';
+
+      const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+      state.findings.forEach(f => counts[f.sev]++);
+      document.getElementById('sevSummary').textContent =
+        `CRITICAL: ${counts.CRITICAL} | HIGH: ${counts.HIGH} | MEDIUM: ${counts.MEDIUM} | LOW: ${counts.LOW}`;
+
+      renderIncidents();
+    }
+
+    function renderIncidents() {
+      const q = document.getElementById('filterText').value.trim().toLowerCase();
+      const rows = state.findings.filter(f =>
+        !q || f.ip.toLowerCase().includes(q) || f.rule.toLowerCase().includes(q) || f.mitre.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('incidentsBody');
+      tbody.innerHTML = rows.length
+        ? rows.map(f => `
+            <tr class="clickable" onclick="inspectIncident('${f.id}')">
+              <td class="sev-${f.sev}">${f.sev}</td>
+              <td><code>${f.ip}</code> ${state.blockedIps.has(f.ip) ? '[BLOCKED]' : ''}</td>
+              <td>${escapeHtml(f.rule)}</td>
+              <td>${f.mitre}</td>
+              <td><button onclick="toggleBlock('${f.ip}', event)">${state.blockedIps.has(f.ip) ? 'Unblock' : 'Block IP'}</button></td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" style="color:var(--muted);">No matching incidents.</td></tr>';
+    }
+
+    function exportReport(fmt) {
+      const payload = fmt === 'json'
+        ? JSON.stringify({ generatedAt: new Date().toISOString(), events: state.events, findings: state.findings }, null, 2)
+        : ['# Threat Analysis Report', '', `Events analyzed: ${state.events}`, `Total findings: ${state.findings.length}`, '',
+           ...state.findings.map(f => `- **[${f.sev}]** \`${f.ip}\` — ${f.rule} (${f.mitre}): \`${f.line}\``)].join('\n');
+      const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `threat-report.${fmt === 'json' ? 'json' : 'md'}`;
+      a.click();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    loadSampleLogs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFlow | Student Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+:root {
+  --purple: #7161e8;
+  --light-purple: #eeeaff;
+  --background: #f4f5fc;
+  --text: #25243a;
+  --muted: #85869a;
+  --white: #ffffff;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* LOGIN */
+
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #7667ec, #a99cf8);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 390px;
+  background: white;
+  padding: 35px;
+  border-radius: 18px;
+  box-shadow: 0 15px 50px #33268b35;
+}
+
+.login-card h1 {
+  color: var(--purple);
+  margin-bottom: 8px;
+}
+
+.login-card p {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  margin-bottom: 14px;
+}
+
+.login-card button {
+  width: 100%;
+  padding: 13px;
+  color: white;
+  background: var(--purple);
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+/* MAIN LAYOUT */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+}
+
+.sidebar {
+  width: 245px;
+  background: white;
+  position: fixed;
+  height: 100vh;
+  border-right: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--purple);
+  padding: 27px 25px;
+  border-bottom: 1px solid #eee;
+}
+
+.nav {
+  padding: 18px 10px;
+}
+
+.nav button {
+  width: 100%;
+  text-align: left;
+  padding: 15px;
+  background: transparent;
+  border-radius: 9px;
+  margin-bottom: 7px;
+  color: #55566a;
+  font-size: 15px;
+}
+
+.nav button.active,
+.nav button:hover {
+  background: var(--light-purple);
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 10px;
+}
+
+.main {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+}
+
+/* TOPBAR */
+
+.topbar {
+  height: 85px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 35px;
+  gap: 15px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.search {
+  width: min(300px, 50%);
+  padding: 13px 15px;
+  background: #f1f1fa;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.primary-btn {
+  background: var(--purple);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.avatar {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: var(--light-purple);
+  color: var(--purple);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+/* CONTENT */
+
+.content {
+  padding: 30px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.page-title {
+  margin-bottom: 22px;
+}
+
+.page-title h2 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.page-title p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+}
+
+.section-title {
+  margin: 5px 0 18px;
+  font-size: 19px;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.card {
+  background: white;
+  padding: 21px;
+  border-radius: 13px;
+  box-shadow: 0 3px 15px #30305008;
+}
+
+.task-card {
+  min-height: 205px;
+}
+
+.task-type {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.task-card h3 {
+  font-size: 16px;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 17px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #e4f8ef;
+  color: #27845b;
+}
+
+.tag.high {
+  background: #ffe9e8;
+  color: #c84b48;
+}
+
+.tag.medium {
+  background: #fff0df;
+  color: #b87832;
+}
+
+.tag.low {
+  background: #e9efff;
+  color: #526cbd;
+}
+
+.deadline {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: #e9e9f1;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--purple);
+  border-radius: 10px;
+}
+
+.task-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+
+.small-btn {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--light-purple);
+  color: var(--purple);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.small-btn.delete {
+  color: #c34b4b;
+  background: #fff0f0;
+}
+
+/* CALENDAR */
+
+.calendar {
+  padding: 20px;
+  height: 100%;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calendar-header button {
+  background: transparent;
+  padding: 5px;
+  color: var(--purple);
+}
+
+.calendar-item {
+  border-left: 4px solid var(--purple);
+  background: var(--light-purple);
+  padding: 13px;
+  border-radius: 5px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.calendar-item small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* ANALYTICS */
+
+.analytics {
+  margin-top: 30px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 17px;
+}
+
+.donut-wrap {
+  text-align: center;
+  padding: 15px 0;
+}
+
+.donut {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  margin: 15px auto;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--purple) 0deg, #e9e9f5 0deg);
+  position: relative;
+}
+
+.donut::before {
+  content: "";
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  background: white;
+  border-radius: 50%;
+}
+
+.donut span {
+  z-index: 1;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.chart {
+  height: 180px;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  border-bottom: 1px solid #ddd;
+  padding-top: 15px;
+}
+
+.bar-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.bar {
+  width: 25px;
+  background: #b9aaf5;
+  border-radius: 6px 6px 0 0;
+  min-height: 3px;
+}
+
+/* OTHER PAGES */
+
+.panel {
+  background: white;
+  border-radius: 13px;
+  padding: 23px;
+  margin-bottom: 20px;
+}
+
+.panel h3 {
+  margin-bottom: 15px;
+}
+
+.field {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dedee9;
+  border-radius: 8px;
+  margin: 8px 0 14px;
+  outline-color: var(--purple);
+}
+
+textarea.field {
+  min-height: 125px;
+  resize: vertical;
+}
+
+.task-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.task-row small {
+  color: var(--muted);
+  display: block;
+  margin-top: 5px;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 20px 0;
+}
+
+.note-card {
+  padding: 15px;
+  border: 1px solid #eee;
+  border-radius: 9px;
+  margin: 10px 0;
+}
+
+.mobile-menu {
+  display: none;
+  background: transparent;
+  font-size: 23px;
+  color: var(--purple);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar {
+    min-height: 250px;
+  }
+}
+
+@media(max-width: 700px) {
+  .sidebar {
+    display: none;
+    width: 245px;
+    box-shadow: 5px 0 20px #0002;
+  }
+
+  .sidebar.open {
+    display: flex;
+  }
+
+  .main {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .topbar {
+    padding: 12px 15px;
+    height: 70px;
+  }
+
+  .content {
+    padding: 18px 14px;
+  }
+
+  .task-grid,
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search {
+    width: 45%;
+  }
+
+  .primary-btn {
+    padding: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <h1>CampusFlow</h1>
+    <p>Your smart college productivity assistant</p>
+
+    <form id="loginForm">
+      <input id="studentName" placeholder="Enter your name" required>
+      <input id="studentPassword" type="password"
+        placeholder="Demo password" required>
+      <button type="submit">Login to Dashboard →</button>
+    </form>
+
+    <p style="font-size:11px;margin-top:15px;margin-bottom:0">
+      Demo login only. Your details stay in this browser.
+      Do not use a real password here.
+    </p>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+
+<div class="app hidden" id="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">CampusFlow.</div>
+
+    <div class="nav">
+      <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+      <button data-page="calendar">▦ &nbsp; Calendar</button>
+      <button data-page="projects">▣ &nbsp; Projects</button>
+      <button data-page="notes">▤ &nbsp; Notes</button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="nav">
+        <button data-page="settings">⚙ &nbsp; Settings</button>
+        <button data-page="help">ⓘ &nbsp; Help</button>
+        <button id="logoutBtn">↪ &nbsp; Logout</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <button class="mobile-menu" id="menuBtn">☰</button>
+
+      <input class="search" id="searchInput"
+        placeholder="⌕  Search tasks...">
+
+      <div class="top-actions">
+        <button class="primary-btn" id="createBtn">+ Create</button>
+        <span>🔔</span>
+        <div class="avatar" id="avatar">S</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+
+      <section id="dashboardPage">
+
+        <div class="page-title">
+          <h2>Welcome, <span id="welcomeName">Student</span> 👋</h2>
+          <p>Here is your college productivity overview.</p>
+        </div>
+
+        <div class="dashboard-grid">
+
+          <div>
+            <h3 class="section-title">
+              Urgent tasks (<span id="urgentCount">0</span>)
+            </h3>
+
+            <div class="task-grid" id="urgentTasks"></div>
+
+            <div class="analytics">
+              <h3 class="section-title">Your productivity</h3>
+
+              <div class="analytics-grid">
+
+                <div class="card">
+                  <h3>Tasks progress</h3>
+                  <div class="donut" id="donut">
+                    <span id="percentage">0%</span>
+                  </div>
+                  <p id="completedInfo">0 tasks completed</p>
+                  <p style="color:var(--muted);margin-top:7px"
+                    id="pendingInfo">0 tasks pending</p>
+                </div>
+
+                <div class="card">
+                  <h3>Productivity overview</h3>
+                  <div class="chart" id="weeklyChart"></div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="card calendar">
+            <div class="calendar-header">
+              <span id="calendarDate"></span>
+              <button id="todayBtn">Today</button>
+            </div>
+            <div id="todaySchedule"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CALENDAR PAGE -->
+
+      <section id="calendarPage" class="hidden">
+        <div class="page-title">
+          <h2>Calendar</h2>
+          <p>View your upcoming college deadlines.</p>
+        </div>
+        <div class="panel">
+          <h3>Upcoming schedule</h3>
+          <div id="allCalendarTasks"></div>
+        </div>
+      </section>
+
+      <!-- PROJECTS PAGE -->
+
+      <section id="projectsPage" class="hidden">
+        <div class="page-title">
+          <h2>My Projects</h2>
+          <p>Manage your assignments and college projects.</p>
+        </div>
+        <div class="panel">
+          <h3>Project tasks</h3>
+          <div id="projectTasks"></div>
+        </div>
+      </section>
+
+      <!-- NOTES PAGE -->
+
+      <section id="notesPage" class="hidden">
+        <div class="page-title">
+          <h2>Smart Notice Reader</h2>
+          <p>Convert college notices into manageable tasks.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Paste your college notice</h3>
+          <textarea class="field" id="noticeInput"
+            placeholder="Example: Students must submit their Physics journal by 15 December 2026."></textarea>
+
+          <button class="primary-btn" id="sampleBtn">
+            Try sample notice
+          </button>
+
+          <button class="primary-btn" id="processBtn">
+            Generate tasks ✨
+          </button>
+
+          <p id="noticeMessage"
+            style="margin-top:15px;color:var(--purple)"></p>
+        </div>
+
+        <div class="panel">
+          <h3>My Notes</h3>
+          <textarea class="field" id="noteInput"
+            placeholder="Write your personal study notes here..."></textarea>
+          <button class="primary-btn" id="saveNoteBtn">Save Note</button>
+          <div id="savedNotes" style="margin-top:15px"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+
+      <section id="settingsPage" class="hidden">
+        <div class="page-title">
+          <h2>Settings</h2>
+          <p>Manage your student profile.</p>
+        </div>
+        <div class="panel">
+          <h3>Student profile</h3>
+          <label>Student name</label>
+          <input class="field" id="profileName">
+          <button class="primary-btn" id="saveProfileBtn">
+            Save Profile
+          </button>
+          <p style="color:var(--muted);margin-top:15px">
+            CampusFlow Demo Version 1.0
+          </p>
+        </div>
+      </section>
+
+      <!-- HELP PAGE -->
+
+      <section id="helpPage" class="hidden">
+        <div class="page-title">
+          <h2>Help Center</h2>
+          <p>How to use CampusFlow.</p>
+        </div>
+        <div class="panel">
+          <h3>How does CampusFlow work?</h3>
+          <p>1. Open Smart Notice Reader.</p><br>
+          <p>2. Paste your college notice.</p><br>
+          <p>3. Click Generate Tasks.</p><br>
+          <p>4. Check your deadlines in Dashboard and Calendar.</p><br>
+          <p>5. Mark tasks as completed when finished.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- CREATE TASK DIALOG -->
+
+<div id="taskDialog" class="login-screen hidden"
+  style="position:fixed;inset:0;z-index:30;background:#17133b77">
+
+  <div class="login-card">
+    <h2 style="margin-bottom:18px">Create New Task</h2>
+
+    <form id="taskForm">
+      <input id="taskName" placeholder="Task name" required>
+      <input id="taskDate" type="date">
+      <select id="taskPriority" class="field">
+        <option>High</option>
+        <option selected>Medium</option>
+        <option>Low</option>
+      </select>
+      <button type="submit">Save Task</button>
+      <button type="button" id="closeDialog"
+        style="background:#eee;color:#444;margin-top:10px">
+        Cancel
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+
+/* DATA */
+
+let tasks = JSON.parse(localStorage.getItem("campusTasks") || "[]");
+let notes = JSON.parse(localStorage.getItem("campusNotes") || "[]");
+
+let student = localStorage.getItem("campusStudent") || "";
+
+function saveTasks() {
+  localStorage.setItem("campusTasks", JSON.stringify(tasks));
+}
+
+function todayString() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+function formatDate(date) {
+  if (!date) return "No deadline";
+  return new Date(date + "T00:00:00").toLocaleDateString(
+    "en-IN", {day:"numeric",month:"short",year:"numeric"}
+  );
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function overdue(task) {
+  return !task.done && task.date && task.date < todayString();
+}
+
+/* LOGIN */
+
+function showApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+
+  document.getElementById("welcomeName").textContent = student;
+  document.getElementById("avatar").textContent =
+    student.charAt(0).toUpperCase();
+
+  document.getElementById("profileName").value = student;
+
+  renderAll();
+}
+
+document.getElementById("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  student = document.getElementById("studentName").value.trim();
+
+  if (!student) return;
+
+  localStorage.setItem("campusStudent", student);
+  showApp();
+});
+
+document.getElementById("logoutBtn").onclick = () => {
+  localStorage.removeItem("campusStudent");
+  student = "";
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+};
+
+/* NAVIGATION */
+
+function openPage(page) {
+  document.querySelectorAll(".content section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  const target = document.getElementById(page + "Page");
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll(".nav button[data-page]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === page);
+  });
+
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(btn => {
+  btn.addEventListener("click", () => openPage(btn.dataset.page));
+});
+
+document.getElementById("menuBtn").onclick = () => {
+  document.getElementById("sidebar").classList.toggle("open");
+};
+
+/* TASK CREATION */
+
+document.getElementById("createBtn").onclick = () => {
+  document.getElementById("taskDialog").classList.remove("hidden");
+};
+
+document.getElementById("closeDialog").onclick = () => {
+  document.getElementById("taskDialog").classList.add("hidden");
+};
+
+document.getElementById("taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const name = document.getElementById("taskName").value.trim();
+  const date = document.getElementById("taskDate").value;
+  const priority = document.getElementById("taskPriority").value;
+
+  if (!name) return;
+
+  tasks.push({
+    name, date, priority, done:false,
+    created:todayString()
+  });
+
+  saveTasks();
+  e.target.reset();
+
+  document.getElementById("taskDialog").classList.add("hidden");
+  renderAll();
+});
+
+/* TASK ACTIONS */
+
+function completeTask(index) {
+  tasks[index].done = !tasks[index].done;
+  saveTasks();
+  renderAll();
+}
+
+function deleteTask(index) {
+  if (!confirm("Delete this task?")) return;
+
+  tasks.splice(index, 1);
+  saveTasks();
+  renderAll();
+}
+
+/* TASK CARD */
+
+function taskCard(task, index) {
+  const percent = task.done ? 100 : 0;
+  const priority = (task.priority || "Medium").toLowerCase();
+
+  return `
+    <div class="card task-card">
+      <div class="task-type">📁 Project / Study</div>
+      <h3>${escapeHTML(task.name)}</h3>
+
+      <div class="tags">
+        <span class="tag">Studying</span>
+        <span class="tag ${priority}">
+          ${escapeHTML(task.priority || "Medium")} Priority
+        </span>
+        ${overdue(task) ? '<span class="tag high">OVERDUE</span>' : ""}
+      </div>
+
+      <div class="deadline">▦ Due ${formatDate(task.date)}</div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${percent}%"></div>
+      </div>
+
+      <small>${task.done ? "Completed" : "In progress"}</small>
+
+      <div class="task-footer">
+        <span>${task.done ? "✓ Done" : "● Active"}</span>
+        <div>
+          <button class="small-btn"
+            onclick="completeTask(${index})">
+            ${task.done ? "Undo" : "Complete"}
+          </button>
+          <button class="small-btn delete"
+            onclick="deleteTask(${index})">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* DASHBOARD */
+
+function renderDashboard() {
+  const urgent = tasks
+    .map((task,index) => ({task,index}))
+    .filter(item => !item.task.done)
+    .sort((a,b) => {
+      if (!a.task.date) return 1;
+      if (!b.task.date) return -1;
+      return a.task.date.localeCompare(b.task.date);
+    });
+
+  document.getElementById("urgentCount").textContent = urgent.length;
+
+  const urgentContainer = document.getElementById("urgentTasks");
+
+  urgentContainer.innerHTML = urgent.length
+    ? urgent.slice(0,4).map(item =>
+        taskCard(item.task,item.index)
+      ).join("")
+    : '<p class="empty">No urgent tasks. You are all caught up!</p>';
+
+  const completed = tasks.filter(t => t.done).length;
+  const pending = tasks.length - completed;
+  const percent = tasks.length
+    ? Math.round(completed/tasks.length*100) : 0;
+
+  document.getElementById("percentage").textContent = percent + "%";
+  document.getElementById("completedInfo").textContent =
+    completed + " tasks completed";
+  document.getElementById("pendingInfo").textContent =
+    pending + " tasks in progress";
+
+  document.getElementById("donut").style.background =
+    `conic-gradient(#7161e8 ${percent*3.6}deg, #e9e9f5 0deg)`;
+
+  renderCalendar();
+  renderChart();
+}
+
+/* CALENDAR */
+
+function renderCalendar() {
+  const date = new Date();
+
+  document.getElementById("calendarDate").textContent =
+    date.toLocaleDateString("en-IN", {
+      month:"long",day:"numeric",weekday:"short"
+    });
+
+  const todaysTasks = tasks.filter(t => t.date === todayString());
+
+  document.getElementById("todaySchedule").innerHTML =
+    todaysTasks.length
+      ? todaysTasks.map(t => `
+          <div class="calendar-item">
+            ${escapeHTML(t.name)}
+            <small>${t.done ? "Completed" : "Due today"}</small>
+          </div>
+        `).join("")
+      : '<p class="empty">No tasks due today.</p>';
+
+  const upcoming = tasks
+    .filter(t => t.date)
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  document.getElementById("allCalendarTasks").innerHTML =
+    upcoming.length
+      ? upcoming.map(t => `
+          <div class="task-row">
+            <div>
+              <strong>${escapeHTML(t.name)}</strong>
+              <small>${formatDate(t.date)}</small>
+            </div>
+            <span>${t.done ? "✓ Completed" : "Upcoming"}</span>
+          </div>
+        `).join("")
+      : '<p class="empty">No scheduled tasks yet.</p>';
+}
+
+/* WEEKLY CHART */
+
+function renderChart() {
+  const chart = document.getElementById("weeklyChart");
+
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+  chart.innerHTML = days.map((day,i) => {
+    const height = tasks.length
+      ? Math.min(100, 20 + ((i+1)*13 + tasks.filter(t=>t.done).length*7)%75)
+      : 5;
+
+    return `
+      <div class="bar-wrap">
+        <div class="bar" style="height:${height}%"></div>
+        <span>${day}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+/* PROJECTS */
+
+function renderProjects() {
+  const projectTasks = tasks.filter(t =>
+    /project|assignment|journal|practical/i.test(t.name)
+  );
+
+  document.getElementById("projectTasks").innerHTML =
+    projectTasks.length
+      ? projectTasks.map(t => `
+          <div class="task-row">
+            <div>
+              <strong>${escapeHTML(t.name)}</strong>
+              <small>${formatDate(t.date)}</small>
+            </div>
+            <span>${t.done ? "Completed" : "Pending"}</span>
+          </div>
+        `).join("")
+      : '<p class="empty">Your project tasks will appear here.</p>';
+}
+
+/* NOTICE READER */
+
+document.getElementById("sampleBtn").onclick = () => {
+  document.getElementById("noticeInput").value =
+    "All students must submit their Physics journal by 15 December 2026. " +
+    "Students must complete their Mathematics assignment by 18 December 2026. " +
+    "Students must upload their Computer Science project by 20 December 2026.";
+
+  document.getElementById("noticeMessage").textContent =
+    "Sample notice loaded. Click Generate Tasks.";
+};
+
+function extractDate(text) {
+  const months = {
+    january:1,february:2,march:3,april:4,may:5,june:6,
+    july:7,august:8,september:9,october:10,november:11,december:12
+  };
+
+  let match = text.match(
+    /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/i
+  );
+
+  let day,month,year;
+
+  if (match) {
+    day = Number(match[1]);
+    month = months[match[2].toLowerCase()];
+    year = Number(match[3]);
+  } else {
+    match = text.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+
+    if (match) {
+      day = Number(match[1]);
+      month = Number(match[2]);
+      year = Number(match[3]);
+    } else {
+      match = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      if (!match) return "";
+
+      year = Number(match[1]);
+      month = Number(match[2]);
+      day = Number(match[3]);
+    }
+  }
+
+  const date = new Date(year,month-1,day);
+
+  if (date.getFullYear() !== year ||
+      date.getMonth() !== month-1 ||
+      date.getDate() !== day) return "";
+
+  return year + "-" +
+    String(month).padStart(2,"0") + "-" +
+    String(day).padStart(2,"0");
+}
+
+document.getElementById("processBtn").onclick = () => {
+  const text = document.getElementById("noticeInput").value.trim();
+  const message = document.getElementById("noticeMessage");
+
+  if (!text) {
+    message.textContent = "Please paste a college notice first.";
+    return;
+  }
+
+  const sentences = text.split(/[\n.!?]+/).filter(s => s.trim());
+  const pattern =
+    /\b(submit|complete|finish|upload|attend|prepare|solve|present)\b/i;
+
+  let count = 0;
+
+  sentences.forEach(sentence => {
+    if (!pattern.test(sentence)) return;
+
+    const date = extractDate(sentence);
+
+    const titleMatch = sentence.match(
+      /(?:submit|complete|finish|upload|attend|prepare|solve|present)\s+(?:the\s+)?(.+?)(?:\s+by\s+|\s+before\s+|\s+on\s+|$)/i
+    );
+
+    const name = titleMatch
+      ? titleMatch[1].trim()
+      : sentence.trim();
+
+    if (!name) return;
+
+    tasks.push({
+      name:name.slice(0,100),
+      date,
+      priority:"High",
+      done:false,
+      created:todayString()
+    });
+
+    count++;
+  });
+
+  if (count === 0) {
+    message.textContent =
+      "No recognizable task found. Please add it manually.";
+    return;
+  }
+
+  saveTasks();
+  renderAll();
+
+  message.textContent =
+    count + " task(s) created! Please verify the extracted details.";
+
+  document.getElementById("noticeInput").value = "";
+};
+
+/* NOTES */
+
+function renderNotes() {
+  document.getElementById("savedNotes").innerHTML =
+    notes.length
+      ? notes.map((note,index) => `
+          <div class="note-card">
+            <p>${escapeHTML(note)}</p>
+            <button class="small-btn delete"
+              onclick="deleteNote(${index})">Delete</button>
+          </div>
+        `).join("")
+      : '<p class="empty">No saved notes yet.</p>';
+}
+
+document.getElementById("saveNoteBtn").onclick = () => {
+  const value = document.getElementById("noteInput").value.trim();
+
+  if (!value) return alert("Write a note first.");
+
+  notes.push(value);
+  localStorage.setItem("campusNotes",JSON.stringify(notes));
+
+  document.getElementById("noteInput").value = "";
+  renderNotes();
+};
+
+function deleteNote(index) {
+  notes.splice(index,1);
+  localStorage.setItem("campusNotes",JSON.stringify(notes));
+  renderNotes();
+}
+
+/* PROFILE */
+
+document.getElementById("saveProfileBtn").onclick = () => {
+  const name = document.getElementById("profileName").value.trim();
+
+  if (!name) return alert("Enter your name.");
+
+  student = name;
+  localStorage.setItem("campusStudent",student);
+
+  document.getElementById("welcomeName").textContent = student;
+  document.getElementById("avatar").textContent =
+    student.charAt(0).toUpperCase();
+
+  alert("Profile updated!");
+};
+
+/* SEARCH */
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  const query = e.target.value.toLowerCase();
+
+  if (!query) {
+    openPage("dashboard");
+    renderDashboard();
+    return;
+  }
+
+  openPage("dashboard");
+
+  const results = tasks
+    .map((task,index) => ({task,index}))
+    .filter(item => item.task.name.toLowerCase().includes(query));
+
+  document.getElementById("urgentTasks").innerHTML =
+    results.length
+      ? results.map(item => taskCard(item.task,item.index)).join("")
+      : '<p class="empty">No matching tasks found.</p>';
+});
+
+/* TODAY BUTTON */
+
+document.getElementById("todayBtn").onclick = () => {
+  renderCalendar();
+};
+
+/* UPDATE EVERYTHING */
+
+function renderAll() {
+  renderDashboard();
+  renderProjects();
+  renderNotes();
+}
+
+/* START */
+
+if (student) {
+  showApp();
+}
+
+</script>
+
+</body>
+</html>
